@@ -1,0 +1,634 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "fitness-web-fe",
+    "languages": [
+      "JavaScript",
+      "JSX",
+      "CSS",
+      "HTML",
+      "TypeScript"
+    ],
+    "frameworks": [
+      "React",
+      "Vite",
+      "React Redux",
+      "react-oauth2-code-pkce",
+      "Material UI",
+      "React Router"
+    ],
+    "description": "Fitness React/Vite FE. main.jsx -> OAuth AuthProvider + Redux Provider -> App shows Login and OAuth errors, synchronizing provider token/user with the real auth reducer. Keycloak realm endpoints are configured locally in authConfig.js; live login is not verified. A separate authSlice.ts counter and DashboardPage remain tutorial artifacts, and DashboardPage is not mounted by App. No Git baseline exists, so map commit freshness is unavailable.",
+    "generatedAt": "2026-10-13T10:24:15.696Z",
+    "sha": null
+  },
+  "nodes": [
+    {
+      "id": "file:.agents/rules/godkit.md",
+      "type": "file",
+      "name": "godkit.md",
+      "filePath": ".agents/rules/godkit.md",
+      "lineRange": [
+        1,
+        88
+      ],
+      "summary": "Antigravity rules for claiming scope, verification and shared handoff state.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:AGENTS.md",
+      "type": "file",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "lineRange": [
+        1,
+        99
+      ],
+      "summary": "Codex arrival and handoff rules; use CodeGraph before source searches only when indexed.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:CLAUDE.md",
+      "type": "file",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "lineRange": [
+        1,
+        88
+      ],
+      "summary": "Claude Code rules for the same shared board, map, claims and session logs.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:eslint.config.js",
+      "type": "file",
+      "name": "eslint.config.js",
+      "filePath": "eslint.config.js",
+      "lineRange": [
+        1,
+        21
+      ],
+      "summary": "ESLint configuration for JS/JSX with browser globals, React Hooks and React Refresh rules; dist is ignored.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:package.json",
+      "type": "file",
+      "name": "package.json",
+      "filePath": "package.json",
+      "lineRange": [
+        1,
+        33
+      ],
+      "summary": "React/Vite dependencies and dev/build/lint/preview scripts plus the pinned Godkit CLI and verification commands.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:README.md",
+      "type": "file",
+      "name": "README.md",
+      "filePath": "README.md",
+      "lineRange": [
+        1,
+        36
+      ],
+      "summary": "React/Vite starter documentation and project-local Godkit commands and workflow.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/pages/DashboardPage.jsx",
+      "type": "file",
+      "name": "DashboardPage.jsx",
+      "filePath": "src/pages/DashboardPage.jsx",
+      "lineRange": [
+        1,
+        125
+      ],
+      "summary": "Starter dashboard reads the counter through useSelector(state.auth.value) and dispatches increment on clicks.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/main.jsx",
+      "type": "file",
+      "name": "main.jsx",
+      "filePath": "src/main.jsx",
+      "lineRange": [
+        1,
+        20
+      ],
+      "summary": "Mounts App inside OAuth AuthProvider configured by authConfig and Redux Provider under StrictMode.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:vite.config.js",
+      "type": "file",
+      "name": "vite.config.js",
+      "filePath": "vite.config.js",
+      "lineRange": [
+        1,
+        7
+      ],
+      "summary": "Vite build/dev configuration enabling the React plugin; no API proxy is configured.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:index.html",
+      "type": "file",
+      "name": "index.html",
+      "filePath": "index.html",
+      "lineRange": [
+        1,
+        13
+      ],
+      "summary": "HTML entry containing the root element, favicon and module script for src/main.jsx.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/styles/global.css",
+      "type": "file",
+      "name": "global.css",
+      "filePath": "src/styles/global.css",
+      "lineRange": [
+        1,
+        111
+      ],
+      "summary": "Global tokens, dark-mode styles and root container layout used by pages.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/pages/DashboardPage.css",
+      "type": "file",
+      "name": "DashboardPage.css",
+      "filePath": "src/pages/DashboardPage.css",
+      "lineRange": [
+        1,
+        184
+      ],
+      "summary": "Responsive starter page styles moved beside DashboardPage.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:public/icons.svg",
+      "type": "file",
+      "name": "icons.svg",
+      "filePath": "public/icons.svg",
+      "lineRange": [
+        1,
+        24
+      ],
+      "summary": "SVG symbol sprite referenced by App through /icons.svg fragment URLs.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:public/favicon.svg",
+      "type": "file",
+      "name": "favicon.svg",
+      "filePath": "public/favicon.svg",
+      "lineRange": [
+        1,
+        1
+      ],
+      "summary": "Static starter favicon referenced by index.html.",
+      "tags": [
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/pages/DashboardPage.jsx:DashboardPage",
+      "type": "function",
+      "name": "DashboardPage",
+      "filePath": "src/pages/DashboardPage.jsx",
+      "lineRange": [
+        1,
+        125
+      ],
+      "summary": "Renders the starter page and displays/increments the Redux auth counter.",
+      "tags": [
+        "react",
+        "ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/App.jsx",
+      "type": "file",
+      "name": "App.jsx",
+      "filePath": "src/app/App.jsx",
+      "lineRange": [
+        1,
+        35
+      ],
+      "summary": "Uses the installed OAuth AuthContext; synchronizes token/user with Redux, clears credentials when absent, and displays Login/error state inside BrowserRouter.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/layouts/MainLayout.jsx",
+      "type": "file",
+      "name": "MainLayout.jsx",
+      "filePath": "src/layouts/MainLayout.jsx",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "Wraps page children in a main landmark; navigation can be added when screens are implemented.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/README.md",
+      "type": "file",
+      "name": "README.md",
+      "filePath": "src/app/README.md",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "Explains app composition and when to introduce routing and shared providers.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/features/README.md",
+      "type": "file",
+      "name": "README.md",
+      "filePath": "src/features/README.md",
+      "lineRange": [
+        1,
+        9
+      ],
+      "summary": "Describes feature-owned components/hooks/api directories and dependencies on shared modules.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/shared/README.md",
+      "type": "file",
+      "name": "README.md",
+      "filePath": "src/shared/README.md",
+      "lineRange": [
+        1,
+        5
+      ],
+      "summary": "Defines reusable UI/API/utils ownership and public environment configuration boundaries.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:.env.example",
+      "type": "file",
+      "name": ".env.example",
+      "filePath": ".env.example",
+      "lineRange": [
+        1,
+        3
+      ],
+      "summary": "Public API Gateway base URL template; no actual endpoint or secrets are provided.",
+      "tags": [
+        "frontend"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/store.js",
+      "type": "file",
+      "name": "store.js",
+      "filePath": "src/app/store.js",
+      "lineRange": [
+        1,
+        8
+      ],
+      "summary": "Registers the real JS auth reducer under state.auth; the TS counter remains a separate tutorial example.",
+      "tags": [
+        "redux",
+        "state"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/features/auth/authSlice.ts",
+      "type": "file",
+      "name": "authSlice.ts",
+      "filePath": "src/features/auth/authSlice.ts",
+      "lineRange": [
+        1,
+        27
+      ],
+      "summary": "TypeScript screenshot counterSlice stored under auth, with CounterState and typed PayloadAction<number>; not login logic.",
+      "tags": [
+        "redux"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/features/auth/authSlice.test.js",
+      "type": "file",
+      "name": "authSlice.test.js",
+      "filePath": "src/features/auth/authSlice.test.js",
+      "lineRange": [
+        1,
+        21
+      ],
+      "summary": "Node test imports the TypeScript slice and verifies actions/store integration.",
+      "tags": [
+        "redux"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/app/authSlice.js",
+      "type": "file",
+      "name": "authSlice.js",
+      "filePath": "src/app/authSlice.js",
+      "lineRange": [
+        1,
+        1
+      ],
+      "summary": "Compatibility re-export of feature-owned auth reducer/actions; no duplicate auth state logic.",
+      "tags": [
+        "auth"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/features/auth/authSlice.js",
+      "type": "file",
+      "name": "authSlice.js",
+      "filePath": "src/features/auth/authSlice.js",
+      "lineRange": [
+        1,
+        23
+      ],
+      "summary": "Tracks OAuth user/token/userId with setCredentials and logout; provider owns token persistence and Redux mirrors current provider state.",
+      "tags": [
+        "auth"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/features/auth/session.test.js",
+      "type": "file",
+      "name": "session.test.js",
+      "filePath": "src/features/auth/session.test.js",
+      "lineRange": [
+        1,
+        16
+      ],
+      "summary": "Verifies credentials replacement, user id derivation and logout clearing without mutating initial state.",
+      "tags": [
+        "auth"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/features/auth/authConfig.js",
+      "type": "file",
+      "name": "authConfig.js",
+      "filePath": "src/features/auth/authConfig.js",
+      "lineRange": [
+        1,
+        8
+      ],
+      "summary": "OAuth PKCE configuration for local Keycloak fitness realm and FE callback; refresh expiry triggers login.",
+      "tags": [
+        "auth"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:index.html",
+      "target": "file:src/main.jsx",
+      "type": "depends_on",
+      "weight": 0.6
+    },
+    {
+      "source": "file:index.html",
+      "target": "file:public/favicon.svg",
+      "type": "depends_on",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/main.jsx",
+      "target": "file:src/app/App.jsx",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/main.jsx",
+      "target": "file:src/styles/global.css",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/pages/DashboardPage.jsx",
+      "target": "file:src/pages/DashboardPage.css",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/pages/DashboardPage.jsx",
+      "target": "file:public/icons.svg",
+      "type": "depends_on",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/pages/DashboardPage.jsx",
+      "target": "function:src/pages/DashboardPage.jsx:DashboardPage",
+      "type": "contains",
+      "weight": 1
+    },
+    {
+      "source": "file:src/main.jsx",
+      "target": "file:src/app/store.js",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/pages/DashboardPage.jsx",
+      "target": "file:src/features/auth/authSlice.ts",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/features/auth/authSlice.ts",
+      "target": "file:src/features/auth/authSlice.test.js",
+      "type": "tested_by",
+      "weight": 0.6
+    },
+    {
+      "source": "file:src/app/App.jsx",
+      "target": "file:src/features/auth/authSlice.js",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/store.js",
+      "target": "file:src/features/auth/authSlice.js",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/app/authSlice.js",
+      "target": "file:src/features/auth/authSlice.js",
+      "type": "exports",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/main.jsx",
+      "target": "file:src/features/auth/authConfig.js",
+      "type": "imports",
+      "weight": 0.7
+    },
+    {
+      "source": "file:src/features/auth/authSlice.js",
+      "target": "file:src/features/auth/session.test.js",
+      "type": "tested_by",
+      "weight": 0.6
+    }
+  ],
+  "layers": [
+    {
+      "id": "runtime",
+      "name": "Browser entry and UI",
+      "description": "Browser mount and starter component; no backend business logic exists here.",
+      "nodeIds": [
+        "file:index.html",
+        "file:src/main.jsx",
+        "file:src/pages/DashboardPage.jsx",
+        "file:src/app/App.jsx",
+        "file:src/layouts/MainLayout.jsx",
+        "file:src/app/store.js",
+        "file:src/features/auth/authSlice.ts",
+        "file:src/app/authSlice.js",
+        "file:src/features/auth/authSlice.js",
+        "file:src/features/auth/authConfig.js"
+      ]
+    },
+    {
+      "id": "presentation",
+      "name": "Styles and public icons",
+      "description": "Global tokens, responsive component styles and SVG resources; no application state belongs here.",
+      "nodeIds": [
+        "file:src/styles/global.css",
+        "file:src/pages/DashboardPage.css",
+        "file:public/icons.svg",
+        "file:public/favicon.svg"
+      ]
+    },
+    {
+      "id": "tooling",
+      "name": "Tooling and agent workflow",
+      "description": "Build/lint configuration and agent arrival documentation; excludes runtime features.",
+      "nodeIds": [
+        "file:package.json",
+        "file:vite.config.js",
+        "file:eslint.config.js",
+        "file:README.md",
+        "file:AGENTS.md",
+        "file:CLAUDE.md",
+        "file:.agents/rules/godkit.md",
+        "file:src/app/README.md",
+        "file:src/features/README.md",
+        "file:src/shared/README.md",
+        "file:.env.example"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Browser entry",
+      "description": "index.html supplies #root and loads main.jsx.",
+      "nodeIds": [
+        "file:index.html"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Application composition",
+      "description": "main.jsx composes OAuth AuthProvider and Redux Provider; App renders Login and synchronizes OAuth context into Redux.",
+      "nodeIds": [
+        "file:src/main.jsx",
+        "file:src/app/App.jsx"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Styling",
+      "description": "Global styles define shared tokens; the dashboard owns its screen CSS.",
+      "nodeIds": [
+        "file:src/styles/global.css",
+        "file:src/pages/DashboardPage.css"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Feature and shared boundaries",
+      "description": "Read the guides before adding feature implementations; dependency direction is page -> feature -> shared.",
+      "nodeIds": [
+        "file:src/features/README.md",
+        "file:src/shared/README.md"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Authentication state",
+      "description": "OAuth configuration and auth slice own the login configuration and current Redux credentials.",
+      "nodeIds": [
+        "file:src/features/auth/authConfig.js",
+        "file:src/features/auth/authSlice.js"
+      ]
+    }
+  ]
+}
