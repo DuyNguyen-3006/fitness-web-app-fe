@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import {
   Alert,
   Box,
@@ -14,6 +14,8 @@ import {
 } from '@mui/material'
 
 import { formatActivityType } from '@/features/activities/activityTypes.js'
+import DeleteActivityDialog from '@/features/activities/components/DeleteActivityDialog.jsx'
+import EditActivityDialog from '@/features/activities/components/EditActivityDialog.jsx'
 import {
   getActivityDetail,
   getActivityRecommendation,
@@ -80,11 +82,15 @@ function CoachingList({ title, items, markerColor }) {
 
 const ActivityDetail = () => {
   const { id } = useParams()
+  const navigate = useNavigate()
   const [details, setDetails] = useState(null)
-  const [refreshingAi, setRefreshingAi] = useState(false)
+  const [refreshingId, setRefreshingId] = useState(null)
   const [pollCount, setPollCount] = useState(0)
+  const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const activeIdRef = useRef(id)
   const inFlightAiRef = useRef(false)
+  const refreshingAi = refreshingId === id
 
   useEffect(() => {
     activeIdRef.current = id
@@ -124,7 +130,7 @@ const ActivityDetail = () => {
     if (inFlightAiRef.current) return
     const targetId = id
     inFlightAiRef.current = true
-    setRefreshingAi(true)
+    setRefreshingId(targetId)
     try {
       const response = await getActivityRecommendation(targetId)
       if (activeIdRef.current !== targetId) return
@@ -151,7 +157,7 @@ const ActivityDetail = () => {
     } finally {
       if (activeIdRef.current === targetId) {
         inFlightAiRef.current = false
-        setRefreshingAi(false)
+        setRefreshingId((current) => (current === targetId ? null : current))
       }
     }
   }, [id])
@@ -241,11 +247,30 @@ const ActivityDetail = () => {
               border: '1px solid rgba(224, 36, 56, 0.36)',
             }}
           />
-          <Typography variant="body2" color="text.secondary">
-            {activity.startTime || activity.createdAt
-              ? new Date(activity.startTime || activity.createdAt).toLocaleString()
-              : '—'}
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <Typography variant="body2" color="text.secondary">
+              {activity.startTime || activity.createdAt
+                ? new Date(activity.startTime || activity.createdAt).toLocaleString()
+                : '—'}
+            </Typography>
+            <Button
+              size="small"
+              variant="outlined"
+              color="inherit"
+              onClick={() => setEditing(true)}
+              sx={{ color: 'text.secondary' }}
+            >
+              Edit
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              color="error"
+              onClick={() => setDeleting(true)}
+            >
+              Delete
+            </Button>
+          </Box>
         </Box>
 
         <Grid container spacing={2}>
@@ -546,6 +571,24 @@ const ActivityDetail = () => {
             : 'Unable to load the AI recommendation. Please try again.'}
         </Alert>
       )}
+
+      <EditActivityDialog
+        activity={editing ? activity : null}
+        onClose={() => setEditing(false)}
+        onSaved={(updated) => {
+          setDetails((prev) =>
+            prev && prev.id === id
+              ? { ...prev, activity: updated || prev.activity }
+              : prev,
+          )
+        }}
+      />
+
+      <DeleteActivityDialog
+        activity={deleting ? activity : null}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => navigate('/activities', { replace: true })}
+      />
     </Stack>
   )
 }

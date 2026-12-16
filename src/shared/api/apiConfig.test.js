@@ -25,6 +25,8 @@ axios.defaults.adapter = async (config) => {
 const {
   default: api,
   addActivity,
+  deleteActivity,
+  exportActivitiesCsv,
   extractActivitiesPage,
   getActivities,
   getActivityDetail,
@@ -33,6 +35,7 @@ const {
   markAllNotificationsRead,
   markNotificationRead,
   unwrapApiResponse,
+  updateActivity,
 } = await import('./apiConfig.js')
 axios.defaults.adapter = originalAdapter
 
@@ -220,4 +223,74 @@ test('notification APIs send expected routes, methods, params, and auth headers'
 
   await getNotifications()
   assert.deepEqual(requests[3].params, { unreadOnly: false })
+})
+
+test('updateActivity, deleteActivity, and exportActivitiesCsv send expected methods, bodies, and response types', async () => {
+  values.set('token', 'crud-token')
+  values.set('userId', 'user-99')
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: {
+      success: true,
+      message: 'Activity updated successfully',
+      data: { id: 'act-1', type: 'CYCLING', duration: 45, caloriesBurned: 420 },
+    },
+  }
+  const updated = await updateActivity('act-1', {
+    type: 'CYCLING',
+    duration: 45,
+    caloriesBurned: 420,
+  })
+  assert.equal(requests[0].method, 'put')
+  assert.equal(requests[0].url, '/activities/act-1')
+  assert.equal(updated.data.type, 'CYCLING')
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: {
+      success: true,
+      message: 'Activity deleted successfully',
+    },
+  }
+  const deleted = await deleteActivity('act-1')
+  assert.equal(requests[1].method, 'delete')
+  assert.equal(requests[1].url, '/activities/act-1')
+  assert.equal(deleted.data, null)
+
+  const fakeBlob = new Blob(['id,type\nact-1,CYCLING\n'], { type: 'text/csv' })
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: fakeBlob,
+  }
+  const csvRes = await exportActivitiesCsv({ type: 'CYCLING', keyword: 'hill' })
+  assert.equal(requests[2].method, 'get')
+  assert.equal(requests[2].url, '/activities/export')
+  assert.equal(requests[2].responseType, 'blob')
+  assert.deepEqual(requests[2].params, {
+    format: 'csv',
+    type: 'CYCLING',
+    keyword: 'hill',
+  })
+  assert.equal(csvRes.data, fakeBlob)
+
+  const blobError = new Error('Request failed with status code 400')
+  blobError.response = {
+    status: 400,
+    data: new Blob(
+      [JSON.stringify({ success: false, message: 'from date must not be after to date' })],
+      { type: 'application/json' },
+    ),
+  }
+  nextError = blobError
+  await assert.rejects(
+    () => exportActivitiesCsv({ from: '2026-12-20', to: '2026-12-10' }),
+    (err) => err.apiMessage === 'from date must not be after to date' && err.response.status === 400,
+  )
 })

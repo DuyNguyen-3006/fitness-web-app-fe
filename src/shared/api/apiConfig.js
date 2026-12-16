@@ -88,8 +88,20 @@ api.interceptors.response.use(
     response.data = unwrapApiResponse(response.data)
     return response
   },
-  (error) => {
-    const serverMessage = error?.response?.data?.message
+  async (error) => {
+    const responseData = error?.response?.data
+    let serverMessage = responseData?.message
+    if (!serverMessage && responseData instanceof Blob) {
+      try {
+        const text = await responseData.text()
+        const parsed = JSON.parse(text)
+        if (typeof parsed?.message === 'string') {
+          serverMessage = parsed.message
+        }
+      } catch {
+        // Non-JSON blob error body; leave apiMessage unset so caller falls back cleanly
+      }
+    }
     if (typeof serverMessage === 'string' && serverMessage.trim()) {
       error.apiMessage = serverMessage.trim()
     }
@@ -102,16 +114,29 @@ export const getActivities = (params) =>
 
 export const addActivity = (activity) => api.post('/activities', activity)
 
-export const getActivityDetail = (id) => api.get(`/activities/${id}`)
+export const updateActivity = (id, activity) =>
+  api.put(`/activities/${encodeURIComponent(id)}`, activity)
+
+export const deleteActivity = (id) =>
+  api.delete(`/activities/${encodeURIComponent(id)}`)
+
+export const exportActivitiesCsv = (params = {}) =>
+  api.get('/activities/export', {
+    params: { format: 'csv', ...params },
+    responseType: 'blob',
+  })
+
+export const getActivityDetail = (id) =>
+  api.get(`/activities/${encodeURIComponent(id)}`)
 
 export const getActivityRecommendation = (id) =>
-  api.get(`/recommendations/activity/${id}`)
+  api.get(`/recommendations/activity/${encodeURIComponent(id)}`)
 
 export const getNotifications = (unreadOnly = false) =>
   api.get('/notifications', { params: { unreadOnly } })
 
 export const markNotificationRead = (id) =>
-  api.patch(`/notifications/${id}/read`)
+  api.patch(`/notifications/${encodeURIComponent(id)}/read`)
 
 export const markAllNotificationsRead = () =>
   api.patch('/notifications/read-all')

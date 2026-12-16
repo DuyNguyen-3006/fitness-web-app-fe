@@ -10,7 +10,7 @@ const EMPTY_PAGINATION = {
   hasPrevious: false,
 }
 
-export function useActivities(refreshKey = 0, params = null) {
+export function useActivities(refreshKey = 0, params = null, enabled = true) {
   const paramsKey = params ? JSON.stringify(params) : ''
   const requestKey = `${refreshKey}:${paramsKey}`
 
@@ -22,6 +22,7 @@ export function useActivities(refreshKey = 0, params = null) {
   })
 
   useEffect(() => {
+    if (!enabled) return undefined
     let active = true
     const parsedParams = paramsKey ? JSON.parse(paramsKey) : undefined
 
@@ -57,12 +58,12 @@ export function useActivities(refreshKey = 0, params = null) {
     return () => {
       active = false
     }
-  }, [requestKey, paramsKey])
+  }, [requestKey, paramsKey, enabled])
 
   return {
     activities: state.activities,
     pagination: state.pagination,
-    loading: state.loadedKey !== requestKey,
-    error: state.error,
+    loading: enabled && state.loadedKey !== requestKey,
+    error: enabled && state.error,
   }
 }

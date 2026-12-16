@@ -99,6 +99,8 @@ None recorded.
 
 ## Last 3 handoffs
 
+2026-12-16T0509Z - gemini-3.6-pro - Completed FE-2 on feat/activity-crud-filter-export: added PUT/DELETE /api/activities/{id} dialogs on list & detail pages, type/date/keyword filters, sorting, pagination, CSV export with Blob JSON error parsing; 19 tests, lint, Vite build, and independent pro Verifier pass. See log/2026-12-16T0509Z-gemini-3.6-pro-fe2-activity-crud-filter-export.md.
+
 2026-12-15T1631Z - gemini-3.6-pro - Completed FE-1 on feat/api-contract-nav-notifications: added ApiResponse<T> & ActivityPageResponse unwrapping in apiConfig.js/useActivities.js, AI RecommendationStatus (PENDING polling / FAILED / COMPLETED) in ActivityDetail.jsx, and Header Nav + NotificationBell (/api/notifications/**) in MainLayout.jsx; 13 tests, lint, Vite build, and independent pro Verifier pass. See log/2026-12-15T1631Z-gemini-3.6-pro-fe1-api-nav-notifications.md.
 
 2026-12-15T0727Z - gemini-4-neon - Created .agent/skills/fitness-ui-system/SKILL.md and applied the Athletic Crimson dark theme across Login, MainLayout, ActivitiesPage, and ActivityDetailPage; 5 tests, lint, and Vite build pass. See log/2026-12-15T0727Z-gemini-4-neon-athletic-crimson-ui.md.

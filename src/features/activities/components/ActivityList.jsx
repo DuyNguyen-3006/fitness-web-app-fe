@@ -1,10 +1,12 @@
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardActionArea,
   CardContent,
   Chip,
+  Divider,
   Grid,
   Skeleton,
   Typography,
@@ -22,7 +24,14 @@ const formatShortDate = (value) => {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
-const ActivityList = ({ activities = [], loading = false, error = false }) => {
+const ActivityList = ({
+  activities = [],
+  loading = false,
+  error = false,
+  hasActiveFilters = false,
+  onEdit,
+  onDelete,
+}) => {
   const navigate = useNavigate()
 
   if (loading) {
@@ -55,7 +64,9 @@ const ActivityList = ({ activities = [], loading = false, error = false }) => {
     return (
       <SectionCard>
         <Typography color="text.secondary">
-          No workouts logged yet. Use the form to record your first session.
+          {hasActiveFilters
+            ? 'No workouts match the current filters. Try clearing or adjusting your search.'
+            : 'No workouts logged yet. Use the form to record your first session.'}
         </Typography>
       </SectionCard>
     )
@@ -64,13 +75,15 @@ const ActivityList = ({ activities = [], loading = false, error = false }) => {
   return (
     <Grid container spacing={2}>
       {activities.map((activity) => {
-        const shortDate = formatShortDate(activity.createdAt)
+        const shortDate = formatShortDate(activity.startTime || activity.createdAt)
         return (
           <Grid key={activity.id} size={{ xs: 12, sm: 6 }}>
             <Card
               variant="outlined"
               sx={{
                 height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
                 transition:
                   'border-color 150ms ease, background-color 150ms ease, transform 150ms ease',
                 '&:hover': {
@@ -83,7 +96,7 @@ const ActivityList = ({ activities = [], loading = false, error = false }) => {
               <CardActionArea
                 onClick={() => navigate(`/activities/${activity.id}`)}
                 sx={{
-                  height: '100%',
+                  flex: 1,
                   p: 2.5,
                   display: 'flex',
                   flexDirection: 'column',
@@ -203,6 +216,55 @@ const ActivityList = ({ activities = [], loading = false, error = false }) => {
                   </Typography>
                 </Box>
               </CardActionArea>
+
+              {(onEdit || onDelete) && (
+                <>
+                  <Divider />
+                  <Box
+                    sx={{
+                      px: 2,
+                      py: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      gap: 1,
+                    }}
+                  >
+                    {onEdit && (
+                      <Button
+                        size="small"
+                        color="inherit"
+                        onClick={() => onEdit(activity)}
+                        sx={{
+                          color: 'text.secondary',
+                          fontSize: '0.76rem',
+                          px: 1.25,
+                          py: 0.25,
+                          minWidth: 'auto',
+                          '&:hover': { color: 'text.primary' },
+                        }}
+                      >
+                        Edit
+                      </Button>
+                    )}
+                    {onDelete && (
+                      <Button
+                        size="small"
+                        color="error"
+                        onClick={() => onDelete(activity)}
+                        sx={{
+                          fontSize: '0.76rem',
+                          px: 1.25,
+                          py: 0.25,
+                          minWidth: 'auto',
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    )}
+                  </Box>
+                </>
+              )}
             </Card>
           </Grid>
         )
