@@ -18,6 +18,7 @@ import { logout, setCredentials } from '@/features/auth/authSlice.js'
 import MainLayout from '@/layouts/MainLayout.jsx'
 import ActivitiesPage from '@/pages/ActivitiesPage.jsx'
 import ActivityDetailPage from '@/pages/ActivityDetailPage.jsx'
+import DashboardPage from '@/pages/DashboardPage.jsx'
 import BrandMark from '@/shared/ui/BrandMark.jsx'
 import SectionCard from '@/shared/ui/SectionCard.jsx'
 
@@ -117,10 +118,11 @@ function App() {
       ) : (
         <Routes>
           <Route element={<MainLayout onLogout={() => logOut()} />}>
-            <Route path="/" element={<Navigate to="/activities" replace />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/activities/:id" element={<ActivityDetailPage />} />
-            <Route path="*" element={<Navigate to="/activities" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>
       )}

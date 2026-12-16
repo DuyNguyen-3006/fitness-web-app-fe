@@ -4,7 +4,44 @@ import { DISPLAY_FONT } from '@/app/theme.js'
 import NotificationBell from '@/features/notifications/components/NotificationBell.jsx'
 import BrandMark from '@/shared/ui/BrandMark.jsx'
 
-const NAV_ITEMS = [{ to: '/activities', label: 'Activities' }]
+const NAV_ITEMS = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/activities', label: 'Activities' },
+]
+
+function NavLinks({ compact = false }) {
+  return NAV_ITEMS.map((item) => (
+    <Box
+      key={item.to}
+      component={NavLink}
+      to={item.to}
+      sx={{
+        px: compact ? 1.25 : 1.5,
+        py: compact ? 0.55 : 0.75,
+        borderRadius: '6px',
+        textDecoration: 'none',
+        fontSize: compact ? '0.8rem' : '0.85rem',
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        color: 'text.secondary',
+        border: '1px solid transparent',
+        transition:
+          'color 150ms ease, background-color 150ms ease, border-color 150ms ease',
+        '&:hover': {
+          color: 'text.primary',
+          bgcolor: 'rgba(255, 255, 255, 0.04)',
+        },
+        '&.active': {
+          color: 'text.primary',
+          bgcolor: 'rgba(224, 36, 56, 0.12)',
+          borderColor: 'rgba(224, 36, 56, 0.32)',
+        },
+      }}
+    >
+      {item.label}
+    </Box>
+  ))
+}
 
 export default function MainLayout({ onLogout }) {
   return (
@@ -22,7 +59,7 @@ export default function MainLayout({ onLogout }) {
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          bgcolor: 'rgba(11, 12, 14, 0.92)',
+          bgcolor: 'rgba(11, 12, 14, 0.94)',
           borderBottom: '1px solid',
           borderColor: 'divider',
         }}
@@ -32,33 +69,35 @@ export default function MainLayout({ onLogout }) {
             maxWidth: 1120,
             mx: 'auto',
             width: '100%',
-            height: 64,
+            minHeight: 64,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 2,
+            gap: 1.5,
             px: { xs: 2, sm: 3 },
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, sm: 4 } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: { md: 4 }, minWidth: 0 }}>
             <Box
               component={Link}
-              to="/activities"
+              to="/dashboard"
               sx={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 1.25,
                 textDecoration: 'none',
                 color: 'text.primary',
+                minWidth: 0,
               }}
             >
               <BrandMark size={22} />
               <Typography
                 component="span"
+                noWrap
                 sx={{
                   fontFamily: DISPLAY_FONT,
                   fontWeight: 800,
-                  fontSize: '1.25rem',
+                  fontSize: { xs: '1.1rem', sm: '1.25rem' },
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
                   lineHeight: 1,
@@ -71,53 +110,45 @@ export default function MainLayout({ onLogout }) {
             <Box
               component="nav"
               aria-label="Primary navigation"
-              sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
+              sx={{
+                display: { xs: 'none', md: 'flex' },
+                alignItems: 'center',
+                gap: 0.75,
+              }}
             >
-              {NAV_ITEMS.map((item) => (
-                <Box
-                  key={item.to}
-                  component={NavLink}
-                  to={item.to}
-                  sx={{
-                    px: 1.5,
-                    py: 0.75,
-                    borderRadius: '6px',
-                    textDecoration: 'none',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    color: 'text.secondary',
-                    border: '1px solid transparent',
-                    transition:
-                      'color 150ms ease, background-color 150ms ease, border-color 150ms ease',
-                    '&:hover': {
-                      color: 'text.primary',
-                      bgcolor: 'rgba(255, 255, 255, 0.04)',
-                    },
-                    '&.active': {
-                      color: 'text.primary',
-                      bgcolor: 'rgba(224, 36, 56, 0.12)',
-                      borderColor: 'rgba(224, 36, 56, 0.32)',
-                    },
-                  }}
-                >
-                  {item.label}
-                </Box>
-              ))}
+              <NavLinks />
             </Box>
           </Box>
 
-          <Stack direction="row" spacing={1.25} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ flexShrink: 0 }}>
             <NotificationBell />
             <Button
               onClick={onLogout}
               variant="outlined"
               color="inherit"
               size="small"
-              sx={{ color: 'text.secondary' }}
+              sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}
             >
               Log out
             </Button>
           </Stack>
+        </Box>
+
+        <Box
+          component="nav"
+          aria-label="Mobile navigation"
+          sx={{
+            display: { xs: 'flex', md: 'none' },
+            alignItems: 'center',
+            gap: 0.75,
+            overflowX: 'auto',
+            px: 2,
+            py: 1,
+            borderTop: '1px solid',
+            borderColor: 'divider',
+          }}
+        >
+          <NavLinks compact />
         </Box>
       </Box>
 

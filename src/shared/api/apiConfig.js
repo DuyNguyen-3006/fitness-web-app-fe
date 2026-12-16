@@ -141,4 +141,35 @@ export const markNotificationRead = (id) =>
 export const markAllNotificationsRead = () =>
   api.patch('/notifications/read-all')
 
+export const getActivityStatsSummary = ({ period = '30d', timezone } = {}) => {
+  const params = { period }
+  if (timezone) params.timezone = timezone
+  return api.get('/activities/stats/summary', { params })
+}
+
+export const getActivityStatsTimeseries = ({
+  granularity = 'daily',
+  from,
+  to,
+  timezone,
+} = {}) => {
+  const params = { granularity }
+  if (from) params.from = from
+  if (to) params.to = to
+  if (timezone) params.timezone = timezone
+  return api.get('/activities/stats/timeseries', { params })
+}
+
+export const getActivityStatsStreak = ({ timezone } = {}) => {
+  const params = {}
+  if (timezone) params.timezone = timezone
+  return api.get('/activities/stats/streak', { params })
+}
+
+export const getActivityPersonalRecords = ({ timezone } = {}) => {
+  const params = {}
+  if (timezone) params.timezone = timezone
+  return api.get('/activities/stats/personal-records', { params })
+}
+
 export default api

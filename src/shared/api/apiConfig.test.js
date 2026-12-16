@@ -30,7 +30,11 @@ const {
   extractActivitiesPage,
   getActivities,
   getActivityDetail,
+  getActivityPersonalRecords,
   getActivityRecommendation,
+  getActivityStatsStreak,
+  getActivityStatsSummary,
+  getActivityStatsTimeseries,
   getNotifications,
   markAllNotificationsRead,
   markNotificationRead,
@@ -293,4 +297,64 @@ test('updateActivity, deleteActivity, and exportActivitiesCsv send expected meth
     () => exportActivitiesCsv({ from: '2026-12-20', to: '2026-12-10' }),
     (err) => err.apiMessage === 'from date must not be after to date' && err.response.status === 400,
   )
+})
+
+test('dashboard stats endpoints pass period, granularity, date range, and timezone params', async () => {
+  values.set('token', 'stats-token')
+  values.set('userId', 'user-7')
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: {
+      success: true,
+      message: 'OK',
+      data: { period: '30d', totalActivities: 12 },
+    },
+  }
+  const summaryRes = await getActivityStatsSummary({
+    period: '30d',
+    timezone: 'Asia/Ho_Chi_Minh',
+  })
+  assert.equal(summaryRes.data.totalActivities, 12)
+  assert.equal(requests[0].url, '/activities/stats/summary')
+  assert.deepEqual(requests[0].params, {
+    period: '30d',
+    timezone: 'Asia/Ho_Chi_Minh',
+  })
+
+  await getActivityStatsTimeseries({
+    granularity: 'weekly',
+    from: '2026-10-01',
+    to: '2026-12-16',
+    timezone: 'Asia/Ho_Chi_Minh',
+  })
+  assert.equal(requests[1].url, '/activities/stats/timeseries')
+  assert.deepEqual(requests[1].params, {
+    granularity: 'weekly',
+    from: '2026-10-01',
+    to: '2026-12-16',
+    timezone: 'Asia/Ho_Chi_Minh',
+  })
+
+  await getActivityStatsStreak({ timezone: 'Asia/Ho_Chi_Minh' })
+  assert.equal(requests[2].url, '/activities/stats/streak')
+  assert.deepEqual(requests[2].params, { timezone: 'Asia/Ho_Chi_Minh' })
+
+  await getActivityPersonalRecords({ timezone: 'Asia/Ho_Chi_Minh' })
+  assert.equal(requests[3].url, '/activities/stats/personal-records')
+  assert.deepEqual(requests[3].params, { timezone: 'Asia/Ho_Chi_Minh' })
+
+  await getActivityStatsSummary()
+  assert.deepEqual(requests[4].params, { period: '30d' })
+
+  await getActivityStatsTimeseries()
+  assert.deepEqual(requests[5].params, { granularity: 'daily' })
+
+  await getActivityStatsStreak()
+  assert.deepEqual(requests[6].params, {})
+
+  await getActivityPersonalRecords()
+  assert.deepEqual(requests[7].params, {})
 })
