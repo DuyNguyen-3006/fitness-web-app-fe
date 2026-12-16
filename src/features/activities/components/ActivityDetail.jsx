@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import {
   Alert,
   Box,
+  Button,
   Chip,
   Divider,
   Grid,
+  LinearProgress,
   Skeleton,
   Stack,
   Typography,
@@ -18,6 +20,18 @@ import {
 } from '@/shared/api/apiConfig.js'
 import MetricTile from '@/shared/ui/MetricTile.jsx'
 import SectionCard from '@/shared/ui/SectionCard.jsx'
+
+const POLL_INTERVAL_MS = 4000
+const MAX_POLL_ATTEMPTS = 15
+
+function resolveRecommendationStatus(recommendation) {
+  if (!recommendation) return null
+  if (recommendation.status) return recommendation.status
+  if (recommendation.errorMessage && String(recommendation.errorMessage).trim()) {
+    return 'FAILED'
+  }
+  return 'COMPLETED'
+}
 
 function CoachingList({ title, items, markerColor }) {
   return (
@@ -67,6 +81,15 @@ function CoachingList({ title, items, markerColor }) {
 const ActivityDetail = () => {
   const { id } = useParams()
   const [details, setDetails] = useState(null)
+  const [refreshingAi, setRefreshingAi] = useState(false)
+  const [pollCount, setPollCount] = useState(0)
+  const activeIdRef = useRef(id)
+  const inFlightAiRef = useRef(false)
+
+  useEffect(() => {
+    activeIdRef.current = id
+    inFlightAiRef.current = false
+  }, [id])
 
   useEffect(() => {
     let active = true
@@ -74,6 +97,7 @@ const ActivityDetail = () => {
     Promise.allSettled([getActivityDetail(id), getActivityRecommendation(id)])
       .then(([activityResult, recommendationResult]) => {
         if (!active) return
+        setPollCount(0)
         setDetails({
           id,
           activity:
@@ -84,10 +108,10 @@ const ActivityDetail = () => {
             recommendationResult.status === 'fulfilled'
               ? recommendationResult.value.data
               : null,
-          recommendationStatus:
+          recommendationHttpStatus:
             recommendationResult.status === 'rejected'
-              ? recommendationResult.reason.response?.status
-              : null,
+              ? recommendationResult.reason?.response?.status ?? null
+              : 200,
         })
       })
 
@@ -95,6 +119,58 @@ const ActivityDetail = () => {
       active = false
     }
   }, [id])
+
+  const fetchRecommendationOnly = useCallback(async () => {
+    if (inFlightAiRef.current) return
+    const targetId = id
+    inFlightAiRef.current = true
+    setRefreshingAi(true)
+    try {
+      const response = await getActivityRecommendation(targetId)
+      if (activeIdRef.current !== targetId) return
+      setDetails((prev) =>
+        prev && prev.id === targetId
+          ? {
+              ...prev,
+              recommendation: response.data,
+              recommendationHttpStatus: 200,
+            }
+          : prev,
+      )
+    } catch (error) {
+      if (activeIdRef.current !== targetId) return
+      setDetails((prev) =>
+        prev && prev.id === targetId
+          ? {
+              ...prev,
+              recommendation: null,
+              recommendationHttpStatus: error?.response?.status ?? null,
+            }
+          : prev,
+      )
+    } finally {
+      if (activeIdRef.current === targetId) {
+        inFlightAiRef.current = false
+        setRefreshingAi(false)
+      }
+    }
+  }, [id])
+
+  const aiStatus =
+    details?.id === id
+      ? resolveRecommendationStatus(details.recommendation)
+      : null
+
+  useEffect(() => {
+    if (aiStatus !== 'PENDING' || pollCount >= MAX_POLL_ATTEMPTS) {
+      return undefined
+    }
+    const timer = window.setTimeout(() => {
+      setPollCount((count) => count + 1)
+      fetchRecommendationOnly()
+    }, POLL_INTERVAL_MS)
+    return () => window.clearTimeout(timer)
+  }, [aiStatus, pollCount, fetchRecommendationOnly])
 
   if (details?.id !== id) {
     return (
@@ -119,7 +195,7 @@ const ActivityDetail = () => {
     )
   }
 
-  const { activity, recommendation, recommendationStatus } = details
+  const { activity, recommendation, recommendationHttpStatus } = details
 
   if (!activity) {
     return (
@@ -166,8 +242,8 @@ const ActivityDetail = () => {
             }}
           />
           <Typography variant="body2" color="text.secondary">
-            {activity.createdAt
-              ? new Date(activity.createdAt).toLocaleString()
+            {activity.startTime || activity.createdAt
+              ? new Date(activity.startTime || activity.createdAt).toLocaleString()
               : '—'}
           </Typography>
         </Box>
@@ -198,29 +274,196 @@ const ActivityDetail = () => {
         </Grid>
       </SectionCard>
 
-      {recommendation && (
+      {recommendation && aiStatus === 'PENDING' && (
         <SectionCard>
-          <Typography
+          <Box
             sx={{
-              fontSize: '0.72rem',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: 'primary.light',
-              mb: 0.5,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1.5,
+              mb: 1.5,
             }}
           >
-            AI Coach
-          </Typography>
-          <Typography component="h2" variant="h5" sx={{ mb: 2 }}>
-            Performance Analysis
-          </Typography>
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: 'primary.light',
+                  mb: 0.5,
+                }}
+              >
+                AI Coach
+              </Typography>
+              <Typography component="h2" variant="h5">
+                Analyzing session...
+              </Typography>
+            </Box>
+            <Chip
+              label="Pending"
+              size="small"
+              sx={{
+                borderRadius: '6px',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                fontSize: '0.7rem',
+                letterSpacing: '0.06em',
+                bgcolor: 'rgba(124, 152, 182, 0.14)',
+                color: 'info.main',
+                border: '1px solid rgba(124, 152, 182, 0.35)',
+              }}
+            />
+          </Box>
+
+          <LinearProgress sx={{ mb: 2, borderRadius: 1 }} />
+
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1.5,
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {pollCount >= MAX_POLL_ATTEMPTS
+                ? 'Analysis is taking longer than expected. Click refresh to check status.'
+                : 'AI Coach is generating your personalized feedback. This updates automatically.'}
+            </Typography>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => {
+                setPollCount(0)
+                fetchRecommendationOnly()
+              }}
+              disabled={refreshingAi}
+            >
+              {refreshingAi ? 'Checking...' : 'Check again'}
+            </Button>
+          </Box>
+        </SectionCard>
+      )}
+
+      {recommendation && aiStatus === 'FAILED' && (
+        <SectionCard>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 1.5,
+              mb: 2,
+            }}
+          >
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: 'primary.light',
+                  mb: 0.5,
+                }}
+              >
+                AI Coach
+              </Typography>
+              <Typography component="h2" variant="h5">
+                Analysis Unavailable
+              </Typography>
+            </Box>
+            <Chip
+              label="Failed"
+              size="small"
+              sx={{
+                borderRadius: '6px',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                fontSize: '0.7rem',
+                letterSpacing: '0.06em',
+                bgcolor: 'rgba(242, 85, 102, 0.14)',
+                color: 'error.main',
+                border: '1px solid rgba(242, 85, 102, 0.36)',
+              }}
+            />
+          </Box>
+
+          <Alert
+            severity="warning"
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                onClick={fetchRecommendationOnly}
+                disabled={refreshingAi}
+              >
+                {refreshingAi ? 'Checking...' : 'Retry check'}
+              </Button>
+            }
+          >
+            {recommendation.errorMessage ||
+              'AI analysis could not be completed for this workout session.'}
+          </Alert>
+        </SectionCard>
+      )}
+
+      {recommendation && aiStatus === 'COMPLETED' && (
+        <SectionCard>
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: 1.5,
+              mb: 2,
+            }}
+          >
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: 'primary.light',
+                  mb: 0.5,
+                }}
+              >
+                AI Coach
+              </Typography>
+              <Typography component="h2" variant="h5">
+                Performance Analysis
+              </Typography>
+            </Box>
+
+            {Number(recommendation.tokenCount) > 0 && (
+              <Typography
+                variant="caption"
+                sx={{
+                  color: 'text.muted',
+                  fontWeight: 600,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {recommendation.tokenCount} tokens
+              </Typography>
+            )}
+          </Box>
 
           <Typography
             sx={{
               maxWidth: '68ch',
               lineHeight: 1.7,
               color: 'text.primary',
+              whiteSpace: 'pre-line',
             }}
           >
             {recommendation.recommendation}
@@ -252,7 +495,8 @@ const ActivityDetail = () => {
               borderRadius: '6px',
               bgcolor: 'rgba(229, 169, 59, 0.06)',
               border: '1px solid rgba(229, 169, 59, 0.22)',
-              borderLeft: '3px solid #E5A93B',
+              borderLeft: '3px solid',
+              borderLeftColor: 'warning.main',
             }}
           >
             <Typography
@@ -284,8 +528,20 @@ const ActivityDetail = () => {
       )}
 
       {!recommendation && (
-        <Alert severity={recommendationStatus === 404 ? 'info' : 'warning'}>
-          {recommendationStatus === 404
+        <Alert
+          severity={recommendationHttpStatus === 404 ? 'info' : 'warning'}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              onClick={fetchRecommendationOnly}
+              disabled={refreshingAi}
+            >
+              {refreshingAi ? 'Checking...' : 'Check again'}
+            </Button>
+          }
+        >
+          {recommendationHttpStatus === 404
             ? 'No AI recommendation is available for this activity yet.'
             : 'Unable to load the AI recommendation. Please try again.'}
         </Alert>

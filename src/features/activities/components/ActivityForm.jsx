@@ -30,12 +30,18 @@ const ActivityForm = ({ onActivityAdded }) => {
     setSubmitError('')
 
     try {
-      await addActivity(activity)
+      await addActivity({
+        ...activity,
+        duration: Number(activity.duration),
+        caloriesBurned: Number(activity.caloriesBurned),
+      })
       setActivity(initialActivity)
       onActivityAdded?.()
     } catch (error) {
       console.error(error)
-      setSubmitError('Unable to save activity. Please try again.')
+      setSubmitError(
+        error?.apiMessage || 'Unable to save activity. Please try again.',
+      )
     } finally {
       setSubmitting(false)
     }

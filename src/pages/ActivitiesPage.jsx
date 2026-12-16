@@ -9,9 +9,9 @@ import SectionCard from '@/shared/ui/SectionCard.jsx'
 
 export default function ActivitiesPage() {
   const [refreshKey, setRefreshKey] = useState(0)
-  const { activities, loading, error } = useActivities(refreshKey)
+  const { activities, pagination, loading, error } = useActivities(refreshKey)
 
-  const totalSessions = activities.length
+  const totalSessions = pagination.totalElements || activities.length
   const totalMinutes = activities.reduce(
     (sum, item) => sum + (Number(item.duration) || 0),
     0,
