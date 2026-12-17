@@ -1,4 +1,5 @@
-import { Box, Button, Stack, Typography } from '@mui/material'
+import { Suspense } from 'react'
+import { Box, Button, Grid, Skeleton, Stack, Typography } from '@mui/material'
 import { Link, NavLink, Outlet } from 'react-router'
 import { DISPLAY_FONT } from '@/app/theme.js'
 import NotificationBell from '@/features/notifications/components/NotificationBell.jsx'
@@ -44,6 +45,22 @@ function NavLinks({ compact = false }) {
       {item.label}
     </Box>
   ))
+}
+
+function RouteSkeleton() {
+  return (
+    <Stack spacing={3}>
+      <Skeleton variant="text" width={260} height={44} />
+      <Grid container spacing={2}>
+        {[0, 1, 2, 3].map((idx) => (
+          <Grid key={idx} size={{ xs: 12, sm: 6, md: 3 }}>
+            <Skeleton variant="rounded" height={96} />
+          </Grid>
+        ))}
+      </Grid>
+      <Skeleton variant="rounded" height={240} />
+    </Stack>
+  )
 }
 
 export default function MainLayout({ onLogout }) {
@@ -166,7 +183,9 @@ export default function MainLayout({ onLogout }) {
           py: { xs: 3, sm: 4 },
         }}
       >
-        <Outlet />
+        <Suspense fallback={<RouteSkeleton />}>
+          <Outlet />
+        </Suspense>
       </Box>
     </Box>
   )

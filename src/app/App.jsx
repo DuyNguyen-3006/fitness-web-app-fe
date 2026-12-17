@@ -1,4 +1,4 @@
-import { useContext, useEffect } from 'react'
+import { lazy, useContext, useEffect, useRef } from 'react'
 import { useDispatch } from 'react-redux'
 import { AuthContext } from 'react-oauth2-code-pkce'
 import Alert from '@mui/material/Alert'
@@ -16,22 +16,26 @@ import {
 import { DISPLAY_FONT } from '@/app/theme.js'
 import { logout, setCredentials } from '@/features/auth/authSlice.js'
 import MainLayout from '@/layouts/MainLayout.jsx'
-import ActivitiesPage from '@/pages/ActivitiesPage.jsx'
-import ActivityDetailPage from '@/pages/ActivityDetailPage.jsx'
-import DashboardPage from '@/pages/DashboardPage.jsx'
-import GoalsPage from '@/pages/GoalsPage.jsx'
-import ProfilePage from '@/pages/ProfilePage.jsx'
-import TemplatesPage from '@/pages/TemplatesPage.jsx'
+import { subscribeUnauthorized } from '@/shared/api/apiEvents.js'
 import BrandMark from '@/shared/ui/BrandMark.jsx'
 import SectionCard from '@/shared/ui/SectionCard.jsx'
+
+const DashboardPage = lazy(() => import('@/pages/DashboardPage.jsx'))
+const ActivitiesPage = lazy(() => import('@/pages/ActivitiesPage.jsx'))
+const ActivityDetailPage = lazy(() => import('@/pages/ActivityDetailPage.jsx'))
+const TemplatesPage = lazy(() => import('@/pages/TemplatesPage.jsx'))
+const GoalsPage = lazy(() => import('@/pages/GoalsPage.jsx'))
+const ProfilePage = lazy(() => import('@/pages/ProfilePage.jsx'))
 
 function App() {
   const { token, tokenData, logIn, logOut, error, loginInProgress } =
     useContext(AuthContext)
 
   const dispatch = useDispatch()
+  const unauthorizedHandledRef = useRef(false)
 
   useEffect(() => {
+    unauthorizedHandledRef.current = false
     if (token) {
       localStorage.setItem('token', token)
       if (tokenData?.sub) {
@@ -45,6 +49,22 @@ function App() {
       dispatch(logout())
     }
   }, [token, tokenData, dispatch])
+
+  useEffect(() => {
+    if (!token) return undefined
+    return subscribeUnauthorized(() => {
+      if (unauthorizedHandledRef.current) return
+      unauthorizedHandledRef.current = true
+      localStorage.removeItem('token')
+      localStorage.removeItem('userId')
+      dispatch(logout())
+      try {
+        logOut()
+      } catch (err) {
+        console.error('Failed to trigger OAuth logout on 401:', err)
+      }
+    })
+  }, [token, dispatch, logOut])
 
   return (
     <Router>

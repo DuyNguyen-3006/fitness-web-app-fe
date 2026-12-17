@@ -55,7 +55,7 @@ export function useNotifications() {
 
   const silentRefresh = useCallback(() => {
     const reqId = ++latestRequestIdRef.current
-    getNotifications(unreadOnly)
+    getNotifications(unreadOnly, { suppressGlobalErrorToast: true })
       .then((response) => {
         if (reqId !== latestRequestIdRef.current) return
         const payload = response.data || {}

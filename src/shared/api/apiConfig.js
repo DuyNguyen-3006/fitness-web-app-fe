@@ -1,4 +1,9 @@
 import axios from 'axios'
+import {
+  classifyApiError,
+  emitApiError,
+  emitUnauthorized,
+} from './apiEvents.js'
 
 const API_URL = import.meta.env?.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
@@ -105,6 +110,13 @@ api.interceptors.response.use(
     if (typeof serverMessage === 'string' && serverMessage.trim()) {
       error.apiMessage = serverMessage.trim()
     }
+    const classified = classifyApiError(error)
+    if (classified.isUnauthorized) {
+      emitUnauthorized(classified)
+    }
+    if (classified.shouldToast) {
+      emitApiError(classified)
+    }
     return Promise.reject(error)
   },
 )
@@ -132,8 +144,8 @@ export const getActivityDetail = (id) =>
 export const getActivityRecommendation = (id) =>
   api.get(`/recommendations/activity/${encodeURIComponent(id)}`)
 
-export const getNotifications = (unreadOnly = false) =>
-  api.get('/notifications', { params: { unreadOnly } })
+export const getNotifications = (unreadOnly = false, config = {}) =>
+  api.get('/notifications', { ...config, params: { unreadOnly } })
 
 export const markNotificationRead = (id) =>
   api.patch(`/notifications/${encodeURIComponent(id)}/read`)

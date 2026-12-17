@@ -7,6 +7,8 @@ import { store } from '@/app/store.js'
 import { appTheme } from '@/app/theme.js'
 import App from '@/app/App.jsx'
 import { authConfig } from '@/features/auth/authConfig.js'
+import AppErrorBoundary from '@/shared/ui/AppErrorBoundary.jsx'
+import ToastProvider from '@/shared/ui/ToastProvider.jsx'
 
 const root = createRoot(document.getElementById('root'))
 
@@ -14,11 +16,15 @@ root.render(
   <StrictMode>
     <ThemeProvider theme={appTheme}>
       <CssBaseline />
-      <AuthProvider authConfig={authConfig}>
-        <Provider store={store}>
-          <App />
-        </Provider>
-      </AuthProvider>
+      <AppErrorBoundary>
+        <ToastProvider>
+          <AuthProvider authConfig={authConfig}>
+            <Provider store={store}>
+              <App />
+            </Provider>
+          </AuthProvider>
+        </ToastProvider>
+      </AppErrorBoundary>
     </ThemeProvider>
   </StrictMode>,
 )

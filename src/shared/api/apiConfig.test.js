@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import axios from 'axios'
+import { subscribeApiError, subscribeUnauthorized } from './apiEvents.js'
 
 const values = new Map()
 const requests = []
@@ -490,4 +491,33 @@ test('goals, achievements, and templates endpoints send expected routes, methods
   assert.equal(requests[11].method, 'post')
   assert.equal(requests[11].url, '/templates/tpl-1/start-log')
   assert.equal(requests[11].data, undefined)
+})
+
+test('response error interceptor emits unauthorized and global toast events unless suppressed', async () => {
+  const toasts = []
+  const unauths = []
+  const unsubToast = subscribeApiError((ev) => toasts.push(ev))
+  const unsubUnauth = subscribeUnauthorized((ev) => unauths.push(ev))
+
+  try {
+    const err401 = new Error('Unauthorized')
+    err401.response = { status: 401, data: { success: false, message: 'Token expired' } }
+    nextError = err401
+    await assert.rejects(() => getActivities())
+    assert.equal(unauths.length, 1)
+    assert.equal(toasts.length, 1)
+    assert.equal(toasts[0].status, 401)
+
+    const err500Suppressed = new Error('Server error')
+    err500Suppressed.response = { status: 500, data: { success: false, message: 'Boom' } }
+    err500Suppressed.config = { suppressGlobalErrorToast: true }
+    nextError = err500Suppressed
+    await assert.rejects(() =>
+      getNotifications(false, { suppressGlobalErrorToast: true }),
+    )
+    assert.equal(toasts.length, 1)
+  } finally {
+    unsubToast()
+    unsubUnauth()
+  }
 })
