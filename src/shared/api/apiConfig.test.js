@@ -25,10 +25,15 @@ axios.defaults.adapter = async (config) => {
 const {
   default: api,
   addActivity,
+  createGoal,
+  createTemplate,
   deleteActivity,
   deleteBodyMetric,
+  deleteGoal,
+  deleteTemplate,
   exportActivitiesCsv,
   extractActivitiesPage,
+  getAchievements,
   getActivities,
   getActivityDetail,
   getActivityPersonalRecords,
@@ -37,13 +42,19 @@ const {
   getActivityStatsSummary,
   getActivityStatsTimeseries,
   getBodyMetrics,
+  getGoals,
+  getGoalsCurrentProgress,
   getMyFitnessProfile,
   getNotifications,
+  getTemplates,
   logBodyMetric,
   markAllNotificationsRead,
   markNotificationRead,
+  startTemplateLog,
   unwrapApiResponse,
   updateActivity,
+  updateGoal,
+  updateTemplate,
   upsertMyFitnessProfile,
 } = await import('./apiConfig.js')
 axios.defaults.adapter = originalAdapter
@@ -418,4 +429,65 @@ test('fitness profile and body metrics endpoints send expected routes, methods, 
   assert.equal(requests[5].method, 'delete')
   assert.equal(requests[5].url, '/users/me/body-metrics/bm-1')
   assert.equal(deleted.data, null)
+})
+
+test('goals, achievements, and templates endpoints send expected routes, methods, and payloads', async () => {
+  values.set('token', 'gbt-token')
+  values.set('userId', 'user-22')
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: { success: true, message: 'OK', data: [] },
+  }
+  await getGoals(true)
+  assert.equal(requests[0].url, '/goals')
+  assert.deepEqual(requests[0].params, { activeOnly: true })
+
+  await getGoalsCurrentProgress({ timezone: 'Asia/Ho_Chi_Minh' })
+  assert.equal(requests[1].url, '/goals/current-progress')
+  assert.deepEqual(requests[1].params, { timezone: 'Asia/Ho_Chi_Minh' })
+
+  await createGoal({ period: 'WEEKLY', metric: 'SESSIONS', targetValue: 4 })
+  assert.equal(requests[2].method, 'post')
+  assert.equal(requests[2].url, '/goals')
+
+  await updateGoal('g-1', { period: 'MONTHLY', metric: 'DURATION_MINUTES', targetValue: 600 })
+  assert.equal(requests[3].method, 'put')
+  assert.equal(requests[3].url, '/goals/g-1')
+
+  await deleteGoal('g-1')
+  assert.equal(requests[4].method, 'delete')
+  assert.equal(requests[4].url, '/goals/g-1')
+
+  await getAchievements({ timezone: 'Asia/Ho_Chi_Minh' })
+  assert.equal(requests[5].url, '/achievements')
+  assert.deepEqual(requests[5].params, { timezone: 'Asia/Ho_Chi_Minh' })
+
+  await getTemplates({ scope: 'personal', type: 'RUNNING' })
+  assert.equal(requests[6].url, '/templates')
+  assert.deepEqual(requests[6].params, { scope: 'personal', type: 'RUNNING' })
+
+  await createTemplate({ name: 'Tempo', type: 'RUNNING', defaultDuration: 30, estimatedCalories: 320 })
+  assert.equal(requests[7].method, 'post')
+  assert.equal(requests[7].url, '/templates')
+
+  await updateTemplate('tpl-1', { name: 'Tempo 2', type: 'RUNNING', defaultDuration: 35, estimatedCalories: 360 })
+  assert.equal(requests[8].method, 'put')
+  assert.equal(requests[8].url, '/templates/tpl-1')
+
+  await deleteTemplate('tpl-1')
+  assert.equal(requests[9].method, 'delete')
+  assert.equal(requests[9].url, '/templates/tpl-1')
+
+  await startTemplateLog('tpl-1', { duration: 40 })
+  assert.equal(requests[10].method, 'post')
+  assert.equal(requests[10].url, '/templates/tpl-1/start-log')
+  assert.deepEqual(JSON.parse(requests[10].data), { duration: 40 })
+
+  await startTemplateLog('tpl-1', null)
+  assert.equal(requests[11].method, 'post')
+  assert.equal(requests[11].url, '/templates/tpl-1/start-log')
+  assert.equal(requests[11].data, undefined)
 })

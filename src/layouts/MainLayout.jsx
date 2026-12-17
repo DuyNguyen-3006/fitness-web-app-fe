@@ -7,6 +7,8 @@ import BrandMark from '@/shared/ui/BrandMark.jsx'
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/activities', label: 'Activities' },
+  { to: '/templates', label: 'Templates' },
+  { to: '/goals', label: 'Goals' },
   { to: '/profile', label: 'Profile' },
 ]
 

@@ -190,4 +190,49 @@ export const logBodyMetric = (payload) =>
 export const deleteBodyMetric = (logId) =>
   api.delete(`/users/me/body-metrics/${encodeURIComponent(logId)}`)
 
+export const getGoals = (activeOnly = false) =>
+  api.get('/goals', { params: { activeOnly } })
+
+export const getGoalsCurrentProgress = ({ timezone } = {}) => {
+  const params = {}
+  if (timezone) params.timezone = timezone
+  return api.get('/goals/current-progress', { params })
+}
+
+export const createGoal = (payload) => api.post('/goals', payload)
+
+export const updateGoal = (goalId, payload) =>
+  api.put(`/goals/${encodeURIComponent(goalId)}`, payload)
+
+export const deleteGoal = (goalId) =>
+  api.delete(`/goals/${encodeURIComponent(goalId)}`)
+
+export const getAchievements = ({ timezone } = {}) => {
+  const params = {}
+  if (timezone) params.timezone = timezone
+  return api.get('/achievements', { params })
+}
+
+export const getTemplates = ({ scope = 'all', type } = {}) => {
+  const params = { scope }
+  if (type) params.type = type
+  return api.get('/templates', { params })
+}
+
+export const createTemplate = (payload) => api.post('/templates', payload)
+
+export const updateTemplate = (templateId, payload) =>
+  api.put(`/templates/${encodeURIComponent(templateId)}`, payload)
+
+export const deleteTemplate = (templateId) =>
+  api.delete(`/templates/${encodeURIComponent(templateId)}`)
+
+export const startTemplateLog = (templateId, overridePayload) =>
+  overridePayload
+    ? api.post(
+        `/templates/${encodeURIComponent(templateId)}/start-log`,
+        overridePayload,
+      )
+    : api.post(`/templates/${encodeURIComponent(templateId)}/start-log`)
+
 export default api
