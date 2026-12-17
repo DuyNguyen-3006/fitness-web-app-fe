@@ -172,4 +172,22 @@ export const getActivityPersonalRecords = ({ timezone } = {}) => {
   return api.get('/activities/stats/personal-records', { params })
 }
 
+export const getMyFitnessProfile = () => api.get('/users/me/fitness-profile')
+
+export const upsertMyFitnessProfile = (profile) =>
+  api.put('/users/me/fitness-profile', profile)
+
+export const getBodyMetrics = ({ from, to } = {}) => {
+  const params = {}
+  if (from) params.from = from
+  if (to) params.to = to
+  return api.get('/users/me/body-metrics', { params })
+}
+
+export const logBodyMetric = (payload) =>
+  api.post('/users/me/body-metrics', payload)
+
+export const deleteBodyMetric = (logId) =>
+  api.delete(`/users/me/body-metrics/${encodeURIComponent(logId)}`)
+
 export default api

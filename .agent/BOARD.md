@@ -99,6 +99,8 @@ None recorded.
 
 ## Last 3 handoffs
 
+2026-12-17T0534Z - gemini-3.6-pro - Completed FE-4 on feat/fitness-profile-body-metrics: built ProfilePage (/profile) with FitnessProfileForm (BMI/BMR/TDEE/recommendedDailyCalories), WeightProgressChart against targetWeightKg, BodyMetricsSection check-in & history table, and Profile nav link; 30 tests, lint, Vite build, and independent pro Verifier (issues: 0) pass. See log/2026-12-17T0534Z-gemini-3.6-pro-fe4-fitness-profile-body-metrics.md.
+
 2026-12-16T0555Z - gemini-3.6-pro - Completed FE-3 on feat/analytics-dashboard: built DashboardPage (/dashboard) with 7d/30d/90d/all KPIs, interactive TrendChartCard, ActivityMixCard, StreakHeatmapCard (90-day heatmap), PersonalRecordsCard, and responsive mobile/desktop MainLayout nav; 25 tests, lint, Vite build, and independent pro Verifier (issues: 0) pass. See log/2026-12-16T0555Z-gemini-3.6-pro-fe3-analytics-dashboard.md.
 
 2026-12-16T0509Z - gemini-3.6-pro - Completed FE-2 on feat/activity-crud-filter-export: added PUT/DELETE /api/activities/{id} dialogs on list & detail pages, type/date/keyword filters, sorting, pagination, CSV export with Blob JSON error parsing; 19 tests, lint, Vite build, and independent pro Verifier pass. See log/2026-12-16T0509Z-gemini-3.6-pro-fe2-activity-crud-filter-export.md.

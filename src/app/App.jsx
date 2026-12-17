@@ -19,6 +19,7 @@ import MainLayout from '@/layouts/MainLayout.jsx'
 import ActivitiesPage from '@/pages/ActivitiesPage.jsx'
 import ActivityDetailPage from '@/pages/ActivityDetailPage.jsx'
 import DashboardPage from '@/pages/DashboardPage.jsx'
+import ProfilePage from '@/pages/ProfilePage.jsx'
 import BrandMark from '@/shared/ui/BrandMark.jsx'
 import SectionCard from '@/shared/ui/SectionCard.jsx'
 
@@ -122,6 +123,7 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/activities/:id" element={<ActivityDetailPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>

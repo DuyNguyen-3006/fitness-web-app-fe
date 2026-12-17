@@ -26,6 +26,7 @@ const {
   default: api,
   addActivity,
   deleteActivity,
+  deleteBodyMetric,
   exportActivitiesCsv,
   extractActivitiesPage,
   getActivities,
@@ -35,11 +36,15 @@ const {
   getActivityStatsStreak,
   getActivityStatsSummary,
   getActivityStatsTimeseries,
+  getBodyMetrics,
+  getMyFitnessProfile,
   getNotifications,
+  logBodyMetric,
   markAllNotificationsRead,
   markNotificationRead,
   unwrapApiResponse,
   updateActivity,
+  upsertMyFitnessProfile,
 } = await import('./apiConfig.js')
 axios.defaults.adapter = originalAdapter
 
@@ -357,4 +362,60 @@ test('dashboard stats endpoints pass period, granularity, date range, and timezo
 
   await getActivityPersonalRecords()
   assert.deepEqual(requests[7].params, {})
+})
+
+test('fitness profile and body metrics endpoints send expected routes, methods, and payloads', async () => {
+  values.set('token', 'profile-token')
+  values.set('userId', 'user-11')
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: {
+      success: true,
+      message: 'OK',
+      data: { id: 'fp-1', bmi: 23.7, tdee: 2540 },
+    },
+  }
+  const profile = await getMyFitnessProfile()
+  assert.equal(requests[0].method, 'get')
+  assert.equal(requests[0].url, '/users/me/fitness-profile')
+  assert.equal(profile.data.bmi, 23.7)
+
+  await upsertMyFitnessProfile({ heightCm: 175, weightKg: 72.5 })
+  assert.equal(requests[1].method, 'put')
+  assert.equal(requests[1].url, '/users/me/fitness-profile')
+  assert.deepEqual(JSON.parse(requests[1].data), { heightCm: 175, weightKg: 72.5 })
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: { success: true, message: 'OK', data: [{ id: 'bm-1', weightKg: 72.5 }] },
+  }
+  const metrics = await getBodyMetrics({ from: '2026-12-01', to: '2026-12-17' })
+  assert.equal(requests[2].method, 'get')
+  assert.equal(requests[2].url, '/users/me/body-metrics')
+  assert.deepEqual(requests[2].params, { from: '2026-12-01', to: '2026-12-17' })
+  assert.equal(metrics.data.length, 1)
+
+  await getBodyMetrics()
+  assert.deepEqual(requests[3].params, {})
+
+  await logBodyMetric({ weightKg: 72.0 })
+  assert.equal(requests[4].method, 'post')
+  assert.equal(requests[4].url, '/users/me/body-metrics')
+  assert.deepEqual(JSON.parse(requests[4].data), { weightKg: 72.0 })
+
+  nextResponse = {
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    data: { success: true, message: 'Body metric log deleted' },
+  }
+  const deleted = await deleteBodyMetric('bm-1')
+  assert.equal(requests[5].method, 'delete')
+  assert.equal(requests[5].url, '/users/me/body-metrics/bm-1')
+  assert.equal(deleted.data, null)
 })
